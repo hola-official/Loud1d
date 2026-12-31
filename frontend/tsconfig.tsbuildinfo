@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/banners.tsx","./src/components/mypledges.tsx","./src/components/newrequest.tsx","./src/components/pledgeflow.tsx","./src/components/requestdetail.tsx","./src/components/requestrow.tsx","./src/components/walletbar.tsx"],"version":"5.9.3"}

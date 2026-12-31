@@ -25,7 +25,7 @@ Honest, and short, because almost nothing is built.
 | PostgreSQL store | written and migrates; never run, no credentials |
 | Vault test, free half | **passes on mainnet**, nothing broadcast |
 | Vault test, spending half | **blocked** — the wallet holds 0 NOID |
-| Frontend | not started |
+| Frontend | **typechecks and builds**; never run in a browser |
 | Ranking, wallet count, builder claims | not started |
 | Frontend, backend, database | not started |
 
