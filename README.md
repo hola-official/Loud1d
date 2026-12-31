@@ -17,15 +17,17 @@ Honest, and short, because almost nothing is built.
 | Part | State |
 |---|---|
 | Vault facts checked against the Parano1d docs | **done** |
-| `core/` — vault terms and node RPC | **written, 18 tests pass** |
-| `scripts/vault-test.mjs` | **written**, blocked on a node |
-| The vault test itself | **not run** — needs a node, and it spends real NOID |
-| Requests, pledges, verification | not started |
+| Parano1d node | **synced to mainnet, height 444,990** |
+| Contract spending active? | **yes** — activation 210,537 is long past |
+| `core/` — terms, RPC, pledge states, service | **written, 44 tests pass** |
+| Vault test, free half | **passes on mainnet**, nothing broadcast |
+| Vault test, spending half | **blocked** — the wallet holds 0 NOID |
+| Requests, ranking, builder claims | not started |
 | Ranking, wallet count, builder claims | not started |
 | Frontend, backend, database | not started |
 
-**Nothing has touched the chain.** There is no node on this machine, so every number
-below comes from the documentation, not from a transaction.
+**Nothing has been spent.** A node is synced and the free half of the vault test passes
+against real mainnet, but no transaction has been made.
 
 ## Why there is no test vault yet
 
@@ -69,6 +71,25 @@ this product cannot get wrong.
 
 The floor is currently **0.05 NOID**, which is a guess. The vault test has to measure a
 real closing fee and replace it.
+
+## Verified against real mainnet, for free
+
+`createObject` neither broadcasts nor charges, so the design could be checked without
+spending anything:
+
+- **Contract spending is active** — `active_at_next_block: true`, activation height
+  210,537 against a tip of 445,033. `next_block_time_seconds` is now 30, confirming the
+  fork; before it the target was 20.
+- **Identical terms give an identical address.** The assumption the uniqueness scheme
+  exists for, now measured rather than inferred.
+- **A one-micronoid change in the fee ceiling gives a different address.** So the scheme
+  works.
+- **`opening_hex` is 699 bytes**, exactly as documented.
+
+One correction it forced: **`createObject` wants u64 as bare JSON numbers**, and rejects
+strings with `invalid type: string "20", expected u64`. Responses still need large numbers
+kept as strings, or JavaScript rounds past 2^53, so `core/` handles both directions with
+no float involved either way.
 
 ## Other things the docs settled
 
