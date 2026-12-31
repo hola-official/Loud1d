@@ -20,12 +20,28 @@ Set `VITE_API_BASE` if the server is somewhere other than the dev proxy.
 | Post a request, claim, ship, hand back | written |
 | Pledge flow and funding instructions | written |
 | Pledge states and close instructions | written |
-| **Running in a browser** | **never has** |
+| Mounts and renders against the live stack | **verified**, `pnpm test:render` |
+| Field names match what the server sends | **verified**, `pnpm test:contract` |
+| **Seen in a browser by a human** | **never** |
 
-Nothing here has been opened in a browser. Doing that needs the Parano1d node, the Loud1d
-server and a dev server resident together, which this machine ran out of memory for. So:
-no click has been tested, no layout has been seen, and the numbers below the fold have
-never been rendered against real data.
+### What has and has not been proven
+
+Run against the real stack — browser code to the preview proxy to the Loud1d server to a
+Parano1d node synced to height 445,198:
+
+- **It mounts and renders without throwing**, which a typecheck cannot tell you. 10/10
+  checks, including that the honesty banners actually appear: the unproven-wallet refusal,
+  the in-memory store warning, and "requests live on the server, not on chain".
+- **Every field the UI reads is really sent.** Six response types compared against the
+  frontend's own declarations. This is the failure a typecheck cannot catch, because the
+  types describe what the frontend *believes* and nothing checks that belief — a renamed
+  field would compile on both sides and render blank.
+- A 30-day lock resolved to height **531,634**, which is 445,198 + 86,400 + 36 blocks of
+  reorg headroom. Correct.
+
+Still **not** proven: jsdom has no layout, no paint and no real events. Nobody has clicked
+anything, no layout has been looked at, and it has never been opened on a phone. "It runs"
+is not "it looks right".
 
 ## What it refuses to do
 

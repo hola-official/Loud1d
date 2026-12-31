@@ -26,7 +26,7 @@ so the spending half of the test cannot run until that wallet holds some.
 | PostgreSQL store | written and migrates; never run, no credentials |
 | Vault test, free half | **PASSES on mainnet**, nothing broadcast |
 | Vault test, spending half | **blocked**: wallet holds 0 NOID |
-| Frontend | **typechecks and builds**; never run in a browser |
+| Frontend | **mounts and renders against the live stack**; never seen in a browser |
  
 Work done today (Dec 31) is before the Jan 1 start and **must be disclosed** in the
 submission's "what was completed during the build period" field.
