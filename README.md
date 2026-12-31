@@ -19,10 +19,13 @@ Honest, and short, because almost nothing is built.
 | Vault facts checked against the Parano1d docs | **done** |
 | Parano1d node | **synced to mainnet, height 444,990** |
 | Contract spending active? | **yes** — activation 210,537 is long past |
-| `core/` — terms, RPC, pledge states, service | **written, 44 tests pass** |
+| `core/` terms, RPC, pledges, ranking, claims | **written, 68 tests pass** |
+| Server: requests, claims, ranking, pledges | **run against the live node over HTTP** |
+| Wallet ownership proof | **not implemented** — every write is refused |
+| PostgreSQL store | written and migrates; never run, no credentials |
 | Vault test, free half | **passes on mainnet**, nothing broadcast |
 | Vault test, spending half | **blocked** — the wallet holds 0 NOID |
-| Requests, ranking, builder claims | not started |
+| Frontend | not started |
 | Ranking, wallet count, builder claims | not started |
 | Frontend, backend, database | not started |
 

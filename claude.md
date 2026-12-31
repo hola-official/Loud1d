@@ -20,11 +20,12 @@ so the spending half of the test cannot run until that wallet holds some.
 | Vault facts checked against docs | **done**, see below |
 | Parano1d node | **synced to mainnet, height 444,990** |
 | Contract spending active? | **yes**, activation height 210,537 is long past |
-| `core/` terms, RPC, pledge states | **written, 35 tests pass** |
+| `core/` terms, RPC, pledges, ranking, claims | **written, 68 tests pass** |
+| Server: requests, claims, ranking, pledges | **run against the live node over HTTP** |
+| Wallet ownership proof | **not implemented** — every write is refused |
+| PostgreSQL store | written and migrates; never run, no credentials |
 | Vault test, free half | **PASSES on mainnet**, nothing broadcast |
 | Vault test, spending half | **blocked**: wallet holds 0 NOID |
-| Requests, pledges, verification | pledge state machine done; no server yet |
-| Ranking, wallet count, claims | not started |
 | Frontend | not started |
  
 Work done today (Dec 31) is before the Jan 1 start and **must be disclosed** in the
@@ -79,6 +80,30 @@ spent, because `createObject` neither charges nor broadcasts:
 with large numbers kept as strings, or JavaScript rounds anything past 2^53. `core/` now
 handles both directions: bigint in, serialised as bare numbers with no float involved;
 strings out, converted deliberately.
+ 
+### Proven over HTTP, against the live node
+ 
+The server was not called done until it had run. With the development wallet flag set,
+against the node at height 445,122:
+ 
+- A **0.5 NOID pledge is refused**: "the closing fee comes out of the vault, so it may
+  return nothing". This is the guard Graphify showed had **no caller at all** — it existed
+  in `terms.ts` and was reached only from its own test. `PledgeService` now puts every
+  path that can lock a holder's NOID through it.
+- **Two identical pledges on one request get different addresses**, fee ceilings
+  `1.000003` and `1.000004` NOID. Uniqueness only ever adds **above** the 1 NOID floor,
+  which is the invariant that stops a vault being locked forever.
+- An **author cannot ship work another wallet claimed** (403). The person doing the work
+  owns its status.
+- A **prepared but unfunded pledge counts as 0** in the ranking.
+ 
+**Wallet ownership proof is not implemented, and refuses rather than pretends.** Every
+write returns 403. Parano1d's signing method is still unsettled, and a stand-in would look
+finished when it is not. `LOUD1D_TRUST_UNSIGNED_WALLETS` bypasses it for development, says
+in its own name that it is insecure, and warns on every startup.
+ 
+**`lockDays` is stored per pledge.** An early version of the ranking assumed 7 days for
+every pledge, which would have made every weight silently wrong.
  
 ### Three findings that change the plan
  
