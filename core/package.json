@@ -1,0 +1,16 @@
+{
+  "name": "@loud1d/core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Vault terms and node RPC for Loud1d. No UI, no server: the part that must be right.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test dist/",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}
