@@ -109,6 +109,14 @@ button.quiet {
   border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer;
 }
 button.quiet:hover { color: var(--ink); }
+/* The chosen ranking has to be visible. aria-current was set for screen readers but
+   nothing showed it, so both buttons looked identical and the sort order looked random. */
+button.quiet[aria-current="true"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
 
 .mono { font-family: var(--mono); font-size: 13px; word-break: break-all; }
 .addr {

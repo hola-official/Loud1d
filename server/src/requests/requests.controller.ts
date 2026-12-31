@@ -78,7 +78,15 @@ export class RequestsController {
   }
 
   @Post()
-  async create(@Body() body: { title?: string; body?: string; author?: string; signature?: string }) {
+  async create(@Body() body: {
+    title?: string; body?: string; author?: string; signature?: string;
+    /**
+     * Marks a request as a demonstration. The working rules require every sample to be
+     * labelled, so the server stores the flag and `displayTitle` prefixes [EXAMPLE] on the
+     * way out. A caller can only ever set this to true, never clear it on someone else's.
+     */
+    isExample?: boolean;
+  }) {
     const author = this.requireWallet(body.author, body.signature);
     const title = (body.title ?? '').trim();
     if (!title) throw new BadRequestException('a request needs a title');
@@ -87,9 +95,10 @@ export class RequestsController {
       id: randomUUID(), title: title.slice(0, 120),
       body: (body.body ?? '').trim().slice(0, 4_000),
       author, status: 'wanted',
+      isExample: body.isExample === true,
     };
     await this.store.saveRequest(request);
-    return { id: request.id, status: request.status };
+    return { id: request.id, status: request.status, isExample: request.isExample };
   }
 
   private async mutate(id: string, fn: (r: BuildRequest) => BuildRequest) {

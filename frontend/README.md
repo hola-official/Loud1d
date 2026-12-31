@@ -22,7 +22,7 @@ Set `VITE_API_BASE` if the server is somewhere other than the dev proxy.
 | Pledge states and close instructions | written |
 | Mounts and renders against the live stack | **verified**, `pnpm test:render` |
 | Field names match what the server sends | **verified**, `pnpm test:contract` |
-| **Seen in a browser by a human** | **never** |
+| Runs in a real browser, desktop and phone | **verified**, `node test/browser-check.mjs` |
 
 ### What has and has not been proven
 
@@ -39,9 +39,16 @@ Parano1d node synced to height 445,198:
 - A 30-day lock resolved to height **531,634**, which is 445,198 + 86,400 + 36 blocks of
   reorg headroom. Correct.
 
-Still **not** proven: jsdom has no layout, no paint and no real events. Nobody has clicked
-anything, no layout has been looked at, and it has never been opened on a phone. "It runs"
-is not "it looks right".
+It has since been opened in a real headless Chromium at 1280x900 and 390x844. Both render
+with no uncaught errors, and the screenshots were looked at.
+
+That found a bug the jsdom pass could not: the two "Rank by" buttons were visually
+identical, because `aria-current` was set for screen readers but nothing styled it. The
+sort order therefore looked arbitrary — you could not tell which ranking was active. The
+chosen one is now filled in.
+
+Still **not** proven: nobody has clicked through a real pledge, and it has never been
+opened on a physical phone over mobile data.
 
 ## What it refuses to do
 
