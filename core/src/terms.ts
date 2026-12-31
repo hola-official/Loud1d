@@ -85,11 +85,17 @@ export const BLOCKS_PER_DAY = 2_880n;
  */
 export const DEADLINE_HEADROOM_BLOCKS = 36n;
 
+/**
+ * MEASURED against a real node: `createObject` wants u64 as bare JSON numbers and
+ * rejects strings with `invalid type: string "20", expected u64`. They are held as
+ * bigint here and serialised as bare numbers by `stringifyWithBigInt`, so nothing is
+ * ever rounded through a float.
+ */
 export type VaultDefinition = {
   kind: 'timelocked_vault';
   owner: string;
-  unlock_height: string;        // u64 as a string: it does not fit a JS number
-  max_fee_micronoid: string;    // u64 as a string
+  unlock_height: bigint;
+  max_fee_micronoid: bigint;
 };
 
 export type PledgeTerms = {
@@ -151,8 +157,8 @@ export function buildPledgeTerms(input: {
     definition: {
       kind: 'timelocked_vault',
       owner,
-      unlock_height: unlockHeight.toString(),
-      max_fee_micronoid: maxFeeMicronoid.toString(),
+      unlock_height: unlockHeight,
+      max_fee_micronoid: maxFeeMicronoid,
     },
     requestId, owner, lockDays, unlockHeight, maxFeeMicronoid, uniqueOffset,
   };

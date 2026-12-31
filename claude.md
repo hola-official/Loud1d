@@ -8,16 +8,22 @@ Project page: https://hackathon.parano1d.org/projects/loud1d-56375232 (status: A
  
 ## Status
  
-**Dec 31, 2026 — vault facts verified against the docs. `core/` written, 18 tests pass.
-No node, so nothing has touched the chain.**
+**Dec 31, 2026 — node synced to mainnet. The free half of the vault test PASSES
+against the real chain. `core/` written, 35 tests pass. Nothing has been spent.**
+ 
+Node: Parano1d Core v2.1.0, synced to height 444,990 in about five minutes by snapshot.
+Wallet `o143as87294yf8yl6ygze99sfsxwphs7kpldkmytn32al3flqqsgysq8ypv4`, balance **0 NOID**,
+so the spending half of the test cannot run until that wallet holds some.
  
 | Part | State |
 |---|---|
 | Vault facts checked against docs | **done**, see below |
-| `core/` terms + RPC client | **written, 18 tests pass** |
-| Vault test script | **written**, blocked on a node |
-| The vault test itself | **blocked**: no node, and it spends real NOID |
-| Requests, pledges, verification | not started |
+| Parano1d node | **synced to mainnet, height 444,990** |
+| Contract spending active? | **yes**, activation height 210,537 is long past |
+| `core/` terms, RPC, pledge states | **written, 35 tests pass** |
+| Vault test, free half | **PASSES on mainnet**, nothing broadcast |
+| Vault test, spending half | **blocked**: wallet holds 0 NOID |
+| Requests, pledges, verification | pledge state machine done; no server yet |
 | Ranking, wallet count, claims | not started |
 | Frontend | not started |
  
@@ -50,6 +56,30 @@ Additions worth having:
 - `parano1d-cli` ships inside the Core archive with `parano1d`, from the project's GitHub
   releases. It is **not on npm**, and the GUI package does not include it.
  
+### Confirmed on mainnet, for free
+ 
+`node scripts/vault-test.mjs` against the synced node, with nothing broadcast and nothing
+spent, because `createObject` neither charges nor broadcasts:
+ 
+- **Contract spending is active.** `active_at_next_block: true`, `runtime_available:
+  true`, activation height 210,537 against a tip of 445,033. Also
+  `next_block_time_seconds` is now **30**, so the plan's 30-second target applies; before
+  the fork it was 20.
+- **`createObject` works** and returned a real address,
+  `o1xvc99gh7cjn9dszzfexarcgxwd90mxan3lhujraj5kuetfw2qffq7hh872`.
+- **`opening_hex` is 699 bytes**, exactly as the docs say. It cannot be recovered from the
+  chain, so the database must keep it.
+- **Identical terms give an identical address.** The design assumption behind the whole
+  uniqueness scheme, now verified rather than inferred.
+- **A one-micronoid change in the fee ceiling gives a different address.** So the scheme
+  works, and separating pledges by fee ceiling is sound.
+ 
+**`createObject` wants u64 as bare JSON numbers, not strings.** Sending strings fails with
+`invalid type: string "20", expected u64` (code -32602). Responses still have to be read
+with large numbers kept as strings, or JavaScript rounds anything past 2^53. `core/` now
+handles both directions: bigint in, serialised as bare numbers with no float involved;
+strings out, converted deliberately.
+ 
 ### Three findings that change the plan
  
 **1 — There is no testnet and no faucet. Mainnet is the only network.** So the vault
@@ -64,9 +94,17 @@ Terms cannot be changed after funding, so a ceiling set too low means the NOID n
 comes back — the worst possible bug for a product that promises the opposite.
  
 `core/src/terms.ts` fixes the shape: uniqueness is only ever added **above** a generous
-floor (`FEE_FLOOR_MICRONOID`, 0.05 NOID), never by lowering a ceiling, and
-`terms.test.ts` asserts the invariant for every lock length and offset. Revisit the floor
-once the vault test reports a real closing fee.
+floor, never by lowering a ceiling, and `terms.test.ts` asserts the invariant for every
+lock length and offset.
+ 
+The floor is **1 NOID**, matching the official wallet's own default — the Core release
+notes say "Call fee limit (default 1 NOID) is a ceiling for future calls". An earlier
+guess of 0.05 NOID was 20x too low.
+ 
+A second trap from the same place: **the closing fee comes out of the vault**, so a pledge
+worth less than its own fee returns nothing and the holder paid to learn that.
+`MIN_PLEDGE_MICRONOID` is four times the ceiling, and `assertPledgeWorthClosing` must be
+called before anyone funds anything.
  
 **3 — Each deposit is its own instance, and each needs its own closing call and fee.**
 Two payments to one opening create two instances. Since `owner` is part of the terms,

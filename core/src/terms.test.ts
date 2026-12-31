@@ -24,7 +24,7 @@ test('every pledge keeps a fee ceiling at or above the floor', () => {
         t.maxFeeMicronoid >= FEE_FLOOR_MICRONOID,
         `ceiling ${t.maxFeeMicronoid} fell below floor ${FEE_FLOOR_MICRONOID}`,
       );
-      assert.equal(BigInt(t.definition.max_fee_micronoid), t.maxFeeMicronoid);
+      assert.equal(t.definition.max_fee_micronoid, t.maxFeeMicronoid);
     }
   }
 });
@@ -64,15 +64,16 @@ test('the definition carries exactly the four documented keys', () => {
   assert.equal(t.definition.kind, 'timelocked_vault');
 });
 
-test('u64 fields are strings, because they do not fit a JS number', () => {
+test('u64 fields are bigint, and exact at the top of the range', () => {
+  // The node wants bare JSON numbers (strings are rejected), but a JS number would round
+  // these, so they travel as bigint and are serialised without a float.
   const t = buildPledgeTerms({
     requestId: 'r1', owner: OWNER, lockDays: 1,
     currentHeight: 18_446_744_073_709_551_000n, uniqueOffset: 0n,
   });
-  assert.equal(typeof t.definition.unlock_height, 'string');
-  assert.equal(typeof t.definition.max_fee_micronoid, 'string');
-  // The value survives the round trip, which a Number would not.
-  assert.equal(BigInt(t.definition.unlock_height), 18_446_744_073_709_551_000n + lockBlocks(1));
+  assert.equal(typeof t.definition.unlock_height, 'bigint');
+  assert.equal(typeof t.definition.max_fee_micronoid, 'bigint');
+  assert.equal(t.definition.unlock_height, 18_446_744_073_709_551_000n + lockBlocks(1));
 });
 
 /* ---- heights -------------------------------------------------------------------- */

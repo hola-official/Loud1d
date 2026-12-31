@@ -82,15 +82,22 @@ if (!OWNER) {
   process.exit(1);
 }
 
-const tipHeight = BigInt((await rpc.getObjectInstances('00', 0, 1).catch(() => null))?.height ?? '0');
-note(`tip height as seen: ${tipHeight || 'unknown, using 0'}`);
+const tipHeight = BigInt(protocol.tip_height ?? '0');
+note(`tip height: ${tipHeight}`);
+if (protocol.active_at_next_block !== true) {
+  bad(`contract spending is NOT active yet (activation height ${protocol.activation_height})`);
+  note('Wait for the node to pass it, or for the chain to reach it.');
+  save();
+  process.exit(1);
+}
+ok(`contract spending is active (activation height ${protocol.activation_height})`);
 
 const terms = buildPledgeTerms({
   requestId: 'vault-test', owner: OWNER, lockDays: 1,
   currentHeight: tipHeight, uniqueOffset: 0n,
 });
 // Override the lock to something short, only for this test.
-terms.definition.unlock_height = (tipHeight + TEST_LOCK_BLOCKS).toString();
+terms.definition.unlock_height = tipHeight + TEST_LOCK_BLOCKS;
 
 const first = await rpc.createObject(terms.definition);
 ok(`createObject returned an address: ${first.address}`);
@@ -108,7 +115,7 @@ if (again.address === first.address && again.opening_hex === first.opening_hex) 
 // And that a different fee ceiling really does separate two pledges.
 const other = await rpc.createObject({
   ...terms.definition,
-  max_fee_micronoid: (FEE_FLOOR_MICRONOID + 1n).toString(),
+  max_fee_micronoid: FEE_FLOOR_MICRONOID + 1n,
 });
 if (other.address !== first.address) {
   ok('a one-micronoid change in the fee ceiling gives a different address');
@@ -118,7 +125,9 @@ if (other.address !== first.address) {
 record.steps.push({
   step: 'terms', ok: true,
   address: first.address, openingHex: first.opening_hex,
-  definition: terms.definition, deterministic: again.address === first.address,
+  definition: { ...terms.definition, unlock_height: terms.definition.unlock_height.toString(),
+    max_fee_micronoid: terms.definition.max_fee_micronoid.toString() },
+  deterministic: again.address === first.address,
   ceilingSeparates: other.address !== first.address,
 });
 save();

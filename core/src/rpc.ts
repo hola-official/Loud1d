@@ -13,6 +13,34 @@
 
 export const DEFAULT_RPC_URL = 'http://127.0.0.1:9601';
 
+/**
+ * u64 travels in opposite directions on the way in and the way out, and MEASURED against
+ * a real node, not guessed:
+ *
+ *   - REQUESTS must carry bare JSON numbers. Sending a string gets
+ *     `invalid type: string "20", expected u64` (code -32602).
+ *   - RESPONSES must be read with large numbers kept as strings, or JavaScript rounds
+ *     anything past 2^53 on the way in.
+ *
+ * `JSON.stringify` refuses bigint outright, so bigints are emitted through a sentinel
+ * and then unquoted, which writes the full value with no float ever involved.
+ */
+export function stringifyWithBigInt(value: unknown): string {
+  const marks: string[] = [];
+  const text = JSON.stringify(value, (_k, v) => {
+    if (typeof v === 'bigint') {
+      marks.push(v.toString());
+      return `\u0000bigint:${marks.length - 1}\u0000`;
+    }
+    return v;
+  });
+  if (text === undefined) throw new RpcError('cannot serialise request');
+  return text.replace(
+    /"\\u0000bigint:(\d+)\\u0000"/g,
+    (_m, i: string) => marks[Number(i)],
+  );
+}
+
 export class RpcError extends Error {
   constructor(message: string, readonly code?: number, readonly data?: unknown) {
     super(message);
@@ -109,7 +137,7 @@ export class ParanoidRpc {
   }
 
   private async call<T>(method: string, params: unknown[] = []): Promise<T> {
-    const body = JSON.stringify({ jsonrpc: '2.0', id: ++this.id, method, params });
+    const body = stringifyWithBigInt({ jsonrpc: '2.0', id: ++this.id, method, params });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     let text: string;
