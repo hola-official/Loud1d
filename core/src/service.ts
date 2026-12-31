@@ -95,6 +95,7 @@ export class PledgeService {
       requestId: request.requestId,
       owner: request.owner,
       unlockHeight: terms.unlockHeight,
+      lockDays: request.lockDays,
       createdAtHeight: tipHeight,
     };
     // Save the opening BEFORE anyone is told where to send money.

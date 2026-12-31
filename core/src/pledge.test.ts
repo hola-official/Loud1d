@@ -10,7 +10,7 @@ import {
 const OWNER = 'o1ownerwalletaddress';
 const base: StoredPledge = {
   openingHex: 'ab', address: 'o1vaultaddress', requestId: 'r1',
-  owner: OWNER, unlockHeight: 1_000n, createdAtHeight: 100n,
+  owner: OWNER, unlockHeight: 1_000n, createdAtHeight: 100n, lockDays: 7,
 };
 const slot = (over: Partial<SlotInfo> = {}): SlotInfo => ({
   slot_index: 0, value: '5000000', creation_id: '77', owner: OWNER, empty: false, ...over,

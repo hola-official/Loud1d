@@ -81,6 +81,7 @@ test('a pledge at the minimum is accepted and stored with its opening', async ()
   assert.ok(terms.maxFeeMicronoid >= FEE_FLOOR_MICRONOID);
   // The height came from the node, not from the caller.
   assert.equal(stored.createdAtHeight, 445_000n);
+  assert.equal(stored.lockDays, 7, 'the lock length must be stored, not re-derived');
   assert.equal(stored.unlockHeight, 445_000n + (7n * 2_880n + 36n));
 });
 

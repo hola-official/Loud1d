@@ -1,4 +1,5 @@
 import type { ObjectStatus, SlotInfo } from './rpc.js';
+import type { LockDays } from './terms.js';
 
 /**
  * What state a pledge is in, decided ONLY from what our own node reports.
@@ -34,6 +35,12 @@ export type StoredPledge = {
   requestId: string;
   owner: string;
   unlockHeight: bigint;
+  /**
+   * The lock length that was asked for. Stored rather than derived, because the ranking
+   * weights by it and a height difference alone cannot tell 7 days from 7 days minus a
+   * reorg allowance.
+   */
+  lockDays: LockDays;
   /** Height at which we created the terms, for the funding window. */
   createdAtHeight: bigint;
   /** Set once seen on chain. Slots are reused, so the pair identifies the instance. */
